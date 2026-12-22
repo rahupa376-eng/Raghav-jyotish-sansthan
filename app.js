@@ -112,7 +112,6 @@ async function dbDeleteBooking(bookingId) {
   writeLocalBookings(next);
   return true;
 }
-
 function safeEqual(a, b) {
   const h1 = crypto.createHash("sha256").update(String(a || "")).digest();
   const h2 = crypto.createHash("sha256").update(String(b || "")).digest();
@@ -189,6 +188,7 @@ function resolveAliasedImage(reqPath) {
           if (fs.statSync(full).isFile()) return full;
         }
       }
+      // Windows में छिपे एक्सटेंशन की वजह से बनी डबल-एक्सटेंशन फाइलें भी पहचानें (जैसे hero-acharya.jpeg.jpg)
       const prefix = base.toLowerCase() + ".";
       const doubleExtHit = files.find(f => {
         const lf = f.toLowerCase();
@@ -236,6 +236,7 @@ const PRIVACY_HTML = `<!doctype html><html lang="hi"><meta charset="utf-8"><meta
 
 const TERMS_HTML = `<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terms & Conditions | Raghav Jyotish Sansthan</title><style>body{font-family:system-ui;max-width:900px;margin:auto;padding:30px;line-height:1.7;color:#2b211c;background:#fff9ef}a{color:#7b1e0c}h1,h2{color:#65170c}</style><h1>Terms & Conditions</h1><p>वेबसाइट पर दिखाई गई सेवाएँ booking enquiry के लिए हैं। सेवा की तारीख, समय, स्थान, सामग्री, दक्षिणा और अन्य शर्तें जजमान से चर्चा के बाद तय होंगी।</p><h2>ज्योतिषीय परामर्श</h2><p>ज्योतिष संबंधी जानकारी पारंपरिक/आध्यात्मिक मार्गदर्शन के रूप में दी जाती है और इसे निश्चित भविष्यवाणी या कानूनी/चिकित्सकीय/वित्तीय सलाह न माना जाए।</p><h2>Booking</h2><p>Booking request भेजना appointment की automatic guarantee नहीं है। पुष्टि WhatsApp/फोन पर की जाएगी।</p><p><a href="index.html">← मुख्य वेबसाइट</a></p></html>`;
 
+// पेंटिंग जैसी डिवोशनल चक्र व कमल मण्डल बैकग्राउंड SVG पैटर्न
 const CHAKRA_PATTERN_SVG = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
   <g fill="none" stroke="#9e5a16" stroke-opacity="0.09" stroke-width="1.2">
     <circle cx="160" cy="160" r="132" stroke-dasharray="5 4"/>
@@ -264,9 +265,9 @@ const INDEX_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#65170c">
-<meta name="description" content="Raghav Jyotish Sansthan — आचार्य राहुल उपाध्याय (राघव जी), M.A. व्याकरणाचार्य, कर्मकांड एवं ज्योतिर्विद, श्रीधाम अयोध्या जी।">
+<meta name="description" content="Raghav Jyotish Sansthan — आचार्य राहुल उपाध्याय जी (राघव जी), M.A. व्याकरणाचार्य, कर्मकांड एवं ज्योतिर्विद, श्रीधाम अयोध्या जी।">
 <link rel="icon" href="/images/logo-emblem.png" type="image/png">
-<title>Raghav Jyotish Sansthan | आचार्य राहुल उपाध्याय (राघव जी)</title>
+<title>Raghav Jyotish Sansthan | आचार्य राहुल उपाध्याय जी (राघव जी)</title>
 <style>
 :root{
   --maroon:#5e1309;--maroon-deep:#360904;--saffron:#b85b12;--gold:#d69b35;--gold-light:#ffe29a;
@@ -308,6 +309,7 @@ nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;bac
 nav a:hover::after{transform:scaleX(1)}
 .hamb{display:none;border:0;background:transparent;font-size:28px;color:var(--maroon)}
 
+/* HERO WITH PAINTED CHAKRA / ZODIAC AURA */
 .hero{
   position:relative;overflow:hidden;min-height:660px;padding:64px 7%;
   display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;
@@ -640,8 +642,8 @@ footer{background:#350b05;color:#eed7b0;border-top:3px solid #d69b35}
   <div class="hero-copy">
     <div class="eyebrow">🔱 वैदिक परंपरा • ज्योतिष • कर्मकांड</div>
     <h1>Raghav Jyotish Sansthan</h1>
-    <h2>आचार्य राहुल उपाध्याय (राघव जी)</h2>
-    <p class="qual">M.A व्याकरणाचार्य • पीएचडी शोधार्थी • कर्मकांड एवं ज्योतिर्विद</p>
+    <h2>आचार्य राहुल उपाध्याय जी (राघव जी)</h2>
+    <p class="qual">स्नातकोत्तर (व्याकरणाचार्य) • पीएचडी शोधार्थी • कर्मकांड एवं ज्योतिर्विद</p>
     <p class="desc">अयोध्या धाम की पावन गुरु-परंपरा से दीक्षित — भारत के विभिन्न स्थानों पर शास्त्रसम्मत यज्ञ-अनुष्ठान, गृह प्रवेश, धार्मिक पूजन एवं ज्योतिष परामर्श। किसी भी सेवा की बुकिंग मात्र ₹${ADVANCE_BOOKING_INR} एडवांस पेमेंट से तुरंत कन्फर्म करें।</p>
     <div class="actions">
       <a class="btn primary" href="#booking">₹${ADVANCE_BOOKING_INR} एडवांस में बुक करें →</a>
@@ -655,9 +657,9 @@ footer{background:#350b05;color:#eed7b0;border-top:3px solid #d69b35}
   </div>
   <div class="hero-visual">
     <div class="hero-frame">
-      <img class="portrait" src="/images/hero-acharya.jpeg" alt="आचार्य राहुल उपाध्याय (राघव जी)">
+      <img class="portrait" src="/images/hero-acharya.jpeg" alt="आचार्य राहुल उपाध्याय जी (राघव जी)">
       <div class="hero-emblem"><img src="/images/logo-emblem.png" alt="Raghav Jyotish Sansthan Emblem"></div>
-      <div class="photo-tag"><b>आचार्य राहुल उपाध्याय (राघव जी)</b><span>श्रीधाम अयोध्या जी • ज्योतिष एवं कर्मकांड</span></div>
+      <div class="photo-tag"><b>आचार्य राहुल उपाध्याय जी (राघव जी)</b><span>श्रीधाम अयोध्या जी • ज्योतिष एवं कर्मकांड</span></div>
     </div>
   </div>
 </section>
@@ -678,7 +680,7 @@ footer{background:#350b05;color:#eed7b0;border-top:3px solid #d69b35}
   </div>
   <div class="about">
     <div class="about-photo-wrap">
-      <img src="/images/about-temple.png" alt="आचार्य राहुल उपाध्याय (राघव जी)">
+      <img src="/images/about-temple.png" alt="आचार्य राहुल उपाध्याय जी (राघव जी)">
       <div class="about-caption">श्रीधाम अयोध्या जी की गुरु-परंपरा • वैदिक कर्मकांड एवं ज्योतिष</div>
     </div>
     <div class="about-text about-card">
@@ -1128,6 +1130,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) return sendHtml(res, 200, INDEX_HTML);
 
+    // यदि फोल्डर में अलग से फाइल मौजूद हो तो पहले उसे सर्व करेगा, वरना नीचे दी गई आपकी फाइल दिखाएगा
     if (req.method === "GET" && tryServeStatic(pathname, res)) return;
 
     if (req.method === "GET" && pathname === "/privacy.html") return sendHtml(res, 200, PRIVACY_HTML);
@@ -1238,6 +1241,16 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (req.method === "GET" && pathname === "/robots.txt") {
+      const base = "https://" + (req.headers.host || "raghav-jyotish-sansthan.onrender.com");
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n");
+    }
+    if (req.method === "GET" && pathname === "/sitemap.xml") {
+      const base = "https://" + (req.headers.host || "raghav-jyotish-sansthan.onrender.com");
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" });
+      return res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + base + '/</loc><priority>1.0</priority></url><url><loc>' + base + '/privacy.html</loc></url><url><loc>' + base + '/terms.html</loc></url><url><loc>' + base + '/refund.html</loc></url></urlset>');
+    }
     if (req.method === "GET" && pathname === "/favicon.svg") {
       res.writeHead(200, { "Content-Type": "image/svg+xml" });
       return res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#65170c" stroke="#d69b35" stroke-width="4"/><text x="32" y="42" font-size="32" text-anchor="middle" fill="#ffd67f">ॐ</text></svg>');
