@@ -31,7 +31,9 @@ const PAYEE_NAME = process.env.PAYEE_NAME || "RAGHAV JYOTISH SANSTHAN";
 const ADVANCE_BOOKING_INR = Number(process.env.ADVANCE_BOOKING_INR || 1100); // हर सेवा के लिए ₹1100 एडवांस बुकिंग शुल्क
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Up56@0948"; // <-- यहाँ से आप एडमिन पासवर्ड बदल सकते हैं
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || crypto.randomBytes(32).toString("hex");
-const DB_FILE = path.join(__dirname, "bookings.json");
+const DB_FILE = process.env.VERCEL
+  ? path.join(require("os").tmpdir(), "bookings.json")
+  : path.join(__dirname, "bookings.json");
 const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/+$/, "");
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || "";
 const USE_CLOUD_DB = Boolean(UPSTASH_URL && UPSTASH_TOKEN);
@@ -1124,7 +1126,7 @@ document.addEventListener("keydown",function(e){
 
 // ==================== HTTP SERVER & API ROUTES ====================
 const loginAttempts = new Map();
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   try {
     const pathname = new URL(req.url, "http://" + (req.headers.host || "localhost")).pathname;
 
@@ -1259,7 +1261,7 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     sendJson(res, 500, { error: err.message || "Server error" });
   }
-});
+}
 
 function listAllImagesInProject() {
   const found = [];
@@ -1277,7 +1279,11 @@ function listAllImagesInProject() {
   return [...new Set(found)];
 }
 
-server.listen(PORT, () => {
+module.exports = handleRequest;
+
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, () => {
   console.log("Raghav Jyotish Sansthan running on http://localhost:" + PORT);
   console.log("Project folder:", __dirname);
   console.log("Database:", USE_CLOUD_DB ? "Cloud (Upstash Redis — Permanent)" : "Local (bookings.json)");
@@ -1296,3 +1302,4 @@ server.listen(PORT, () => {
     console.log("  Images currently found in your folders:", imgs.length ? imgs.join(", ") : "NONE (0 image files found!)");
   }
 });
+}
